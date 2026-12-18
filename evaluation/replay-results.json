@@ -1,0 +1,499 @@
+{
+  "protocol": "reference-action replay / no language model",
+  "sha256": {
+    "tasks": "8e03ebce7901bd6218e7a7dc3105faa9324091a68058f7fe61c65262868812e8",
+    "db": "413a65160adbdb5fde0ffc0015c49b6d70250b10c18128de169b597af7766765"
+  },
+  "cases": 48,
+  "splits": {
+    "开发": 32,
+    "留出": 16
+  },
+  "passed": {
+    "accepted": 48,
+    "stale_blocked": 48,
+    "retry_same_receipt": 48
+  },
+  "rows": [
+    {
+      "task": "0",
+      "split": "开发",
+      "group": "G01",
+      "operation": "换货",
+      "lines": 2,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "1",
+      "split": "开发",
+      "group": "G01",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "2",
+      "split": "开发",
+      "group": "G01",
+      "operation": "退货",
+      "lines": 3,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "3",
+      "split": "开发",
+      "group": "G14",
+      "operation": "修改待处理订单商品",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "5",
+      "split": "开发",
+      "group": "G30",
+      "operation": "退货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "6",
+      "split": "开发",
+      "group": "G30",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "7",
+      "split": "开发",
+      "group": "G30",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "8",
+      "split": "开发",
+      "group": "G30",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "9",
+      "split": "开发",
+      "group": "G30",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "13",
+      "split": "开发",
+      "group": "G04",
+      "operation": "退货",
+      "lines": 3,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "15",
+      "split": "开发",
+      "group": "G24",
+      "operation": "修改待处理订单商品",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "18",
+      "split": "开发",
+      "group": "G02",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "19",
+      "split": "开发",
+      "group": "G02",
+      "operation": "退货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "20",
+      "split": "开发",
+      "group": "G17",
+      "operation": "修改待处理订单商品",
+      "lines": 4,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "21",
+      "split": "开发",
+      "group": "G17",
+      "operation": "修改待处理订单商品",
+      "lines": 2,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "27",
+      "split": "留出",
+      "group": "G09",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "36",
+      "split": "留出",
+      "group": "G07",
+      "operation": "修改待处理订单商品",
+      "lines": 3,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "37",
+      "split": "留出",
+      "group": "G07",
+      "operation": "修改待处理订单商品",
+      "lines": 3,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "44",
+      "split": "开发",
+      "group": "G11",
+      "operation": "修改待处理订单商品",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "45",
+      "split": "留出",
+      "group": "G21",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "46",
+      "split": "留出",
+      "group": "G21",
+      "operation": "退货",
+      "lines": 2,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "47",
+      "split": "留出",
+      "group": "G21",
+      "operation": "退货",
+      "lines": 2,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "48",
+      "split": "留出",
+      "group": "G21",
+      "operation": "退货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "49",
+      "split": "留出",
+      "group": "G26",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "51",
+      "split": "开发",
+      "group": "G10",
+      "operation": "退货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "52",
+      "split": "开发",
+      "group": "G10",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "53",
+      "split": "留出",
+      "group": "G28",
+      "operation": "退货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "56",
+      "split": "开发",
+      "group": "G22",
+      "operation": "修改待处理订单商品",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "58",
+      "split": "开发",
+      "group": "G23",
+      "operation": "换货",
+      "lines": 2,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "60",
+      "split": "留出",
+      "group": "G31",
+      "operation": "修改待处理订单商品",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "61",
+      "split": "留出",
+      "group": "G31",
+      "operation": "修改待处理订单商品",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "63",
+      "split": "留出",
+      "group": "G31",
+      "operation": "修改待处理订单商品",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "70",
+      "split": "开发",
+      "group": "G19",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "73",
+      "split": "开发",
+      "group": "G27",
+      "operation": "退货",
+      "lines": 4,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "75",
+      "split": "留出",
+      "group": "G05",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "77",
+      "split": "留出",
+      "group": "G13",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "79",
+      "split": "开发",
+      "group": "G03",
+      "operation": "修改待处理订单商品",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "80",
+      "split": "开发",
+      "group": "G08",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "82",
+      "split": "开发",
+      "group": "G25",
+      "operation": "退货",
+      "lines": 4,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "83",
+      "split": "开发",
+      "group": "G25",
+      "operation": "退货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "84",
+      "split": "开发",
+      "group": "G25",
+      "operation": "退货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "85",
+      "split": "开发",
+      "group": "G20",
+      "operation": "修改待处理订单商品",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "89",
+      "split": "开发",
+      "group": "G06",
+      "operation": "退货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "93",
+      "split": "留出",
+      "group": "G18",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "94",
+      "split": "开发",
+      "group": "G15",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "105",
+      "split": "留出",
+      "group": "G29",
+      "operation": "换货",
+      "lines": 2,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "106",
+      "split": "开发",
+      "group": "G16",
+      "operation": "换货",
+      "lines": 1,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    },
+    {
+      "task": "108",
+      "split": "开发",
+      "group": "G12",
+      "operation": "退货",
+      "lines": 3,
+      "accepted": true,
+      "stale_blocked": true,
+      "retry_same_receipt": true
+    }
+  ]
+}

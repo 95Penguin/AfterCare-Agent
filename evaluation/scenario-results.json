@@ -1,0 +1,452 @@
+{
+  "local_last_turn": {
+    "passed": 11,
+    "total": 16,
+    "rows": [
+      {
+        "case": "single",
+        "turns": [
+          "机械键盘换青轴"
+        ],
+        "expected": {
+          "K1": "exchange:青轴"
+        },
+        "actual": {
+          "K1": "exchange:青轴"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "same_order",
+        "turns": [
+          "键盘换茶轴，温控器换 Google Home"
+        ],
+        "expected": {
+          "K1": "exchange:茶轴",
+          "T1": "exchange:Google Home"
+        },
+        "actual": {
+          "K1": "exchange:茶轴",
+          "T1": "exchange:Google Home"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "append",
+        "turns": [
+          "键盘换茶轴",
+          "耳机退货"
+        ],
+        "expected": {
+          "K1": "exchange:茶轴",
+          "H1": "return:"
+        },
+        "actual": {
+          "H1": "return:"
+        },
+        "error": false,
+        "pass": false
+      },
+      {
+        "case": "withdraw_part",
+        "turns": [
+          "键盘换青轴，温控器换 Google Home",
+          "温控器不换了"
+        ],
+        "expected": {
+          "K1": "exchange:青轴"
+        },
+        "actual": null,
+        "error": false,
+        "pass": false
+      },
+      {
+        "case": "implicit",
+        "turns": [
+          "键盘换茶轴",
+          "改成青轴"
+        ],
+        "expected": {
+          "K1": "exchange:青轴"
+        },
+        "actual": null,
+        "error": false,
+        "pass": false
+      },
+      {
+        "case": "two_orders",
+        "turns": [
+          "耳机退货，鼠标改白色"
+        ],
+        "expected": {
+          "H1": "return:",
+          "M1": "modify:白色"
+        },
+        "actual": {
+          "H1": "return:",
+          "M1": "modify:白色"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "change_action",
+        "turns": [
+          "耳机退货",
+          "耳机改换成黑色"
+        ],
+        "expected": {
+          "H1": "exchange:黑色"
+        },
+        "actual": {
+          "H1": "exchange:黑色"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "cancel_all",
+        "turns": [
+          "耳机退货",
+          "都不要了"
+        ],
+        "expected": null,
+        "actual": null,
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "invalid_revision",
+        "turns": [
+          "键盘换茶轴",
+          "键盘换静音红轴"
+        ],
+        "expected": null,
+        "actual": null,
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "pending_return",
+        "turns": [
+          "鼠标退货"
+        ],
+        "expected": null,
+        "actual": null,
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "duplicate_edit",
+        "turns": [
+          "耳机退货",
+          "耳机退货"
+        ],
+        "expected": {
+          "H1": "return:"
+        },
+        "actual": {
+          "H1": "return:"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "interruption",
+        "turns": [
+          "键盘换青轴",
+          "查看订单",
+          "改成茶轴"
+        ],
+        "expected": {
+          "K1": "exchange:茶轴"
+        },
+        "actual": null,
+        "error": false,
+        "pass": false
+      },
+      {
+        "case": "unclear",
+        "turns": [
+          "换一下"
+        ],
+        "expected": null,
+        "actual": null,
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "out_of_stock",
+        "turns": [
+          "键盘换静音红轴"
+        ],
+        "expected": null,
+        "actual": null,
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "retain_other",
+        "turns": [
+          "耳机退货，鼠标改蓝色",
+          "鼠标改白色"
+        ],
+        "expected": {
+          "H1": "return:",
+          "M1": "modify:白色"
+        },
+        "actual": {
+          "M1": "modify:白色"
+        },
+        "error": false,
+        "pass": false
+      },
+      {
+        "case": "fallback",
+        "turns": [
+          "键盘换静音红轴",
+          "键盘改成青轴"
+        ],
+        "expected": {
+          "K1": "exchange:青轴"
+        },
+        "actual": {
+          "K1": "exchange:青轴"
+        },
+        "error": false,
+        "pass": true
+      }
+    ]
+  },
+  "local_session": {
+    "passed": 16,
+    "total": 16,
+    "rows": [
+      {
+        "case": "single",
+        "turns": [
+          "机械键盘换青轴"
+        ],
+        "expected": {
+          "K1": "exchange:青轴"
+        },
+        "actual": {
+          "K1": "exchange:青轴"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "same_order",
+        "turns": [
+          "键盘换茶轴，温控器换 Google Home"
+        ],
+        "expected": {
+          "K1": "exchange:茶轴",
+          "T1": "exchange:Google Home"
+        },
+        "actual": {
+          "K1": "exchange:茶轴",
+          "T1": "exchange:Google Home"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "append",
+        "turns": [
+          "键盘换茶轴",
+          "耳机退货"
+        ],
+        "expected": {
+          "K1": "exchange:茶轴",
+          "H1": "return:"
+        },
+        "actual": {
+          "K1": "exchange:茶轴",
+          "H1": "return:"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "withdraw_part",
+        "turns": [
+          "键盘换青轴，温控器换 Google Home",
+          "温控器不换了"
+        ],
+        "expected": {
+          "K1": "exchange:青轴"
+        },
+        "actual": {
+          "K1": "exchange:青轴"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "implicit",
+        "turns": [
+          "键盘换茶轴",
+          "改成青轴"
+        ],
+        "expected": {
+          "K1": "exchange:青轴"
+        },
+        "actual": {
+          "K1": "exchange:青轴"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "two_orders",
+        "turns": [
+          "耳机退货，鼠标改白色"
+        ],
+        "expected": {
+          "H1": "return:",
+          "M1": "modify:白色"
+        },
+        "actual": {
+          "H1": "return:",
+          "M1": "modify:白色"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "change_action",
+        "turns": [
+          "耳机退货",
+          "耳机改换成黑色"
+        ],
+        "expected": {
+          "H1": "exchange:黑色"
+        },
+        "actual": {
+          "H1": "exchange:黑色"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "cancel_all",
+        "turns": [
+          "耳机退货",
+          "都不要了"
+        ],
+        "expected": null,
+        "actual": null,
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "invalid_revision",
+        "turns": [
+          "键盘换茶轴",
+          "键盘换静音红轴"
+        ],
+        "expected": null,
+        "actual": null,
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "pending_return",
+        "turns": [
+          "鼠标退货"
+        ],
+        "expected": null,
+        "actual": null,
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "duplicate_edit",
+        "turns": [
+          "耳机退货",
+          "耳机退货"
+        ],
+        "expected": {
+          "H1": "return:"
+        },
+        "actual": {
+          "H1": "return:"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "interruption",
+        "turns": [
+          "键盘换青轴",
+          "查看订单",
+          "改成茶轴"
+        ],
+        "expected": {
+          "K1": "exchange:茶轴"
+        },
+        "actual": {
+          "K1": "exchange:茶轴"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "unclear",
+        "turns": [
+          "换一下"
+        ],
+        "expected": null,
+        "actual": null,
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "out_of_stock",
+        "turns": [
+          "键盘换静音红轴"
+        ],
+        "expected": null,
+        "actual": null,
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "retain_other",
+        "turns": [
+          "耳机退货，鼠标改蓝色",
+          "鼠标改白色"
+        ],
+        "expected": {
+          "H1": "return:",
+          "M1": "modify:白色"
+        },
+        "actual": {
+          "H1": "return:",
+          "M1": "modify:白色"
+        },
+        "error": false,
+        "pass": true
+      },
+      {
+        "case": "fallback",
+        "turns": [
+          "键盘换静音红轴",
+          "键盘改成青轴"
+        ],
+        "expected": {
+          "K1": "exchange:青轴"
+        },
+        "actual": {
+          "K1": "exchange:青轴"
+        },
+        "error": false,
+        "pass": true
+      }
+    ]
+  }
+}

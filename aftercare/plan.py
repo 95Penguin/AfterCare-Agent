@@ -1,8 +1,8 @@
 """单个已送达订单的换货草案和确认回执。所有状态仅在进程内保存。"""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from threading import Lock
-from typing import Mapping
 from uuid import uuid4
 
 

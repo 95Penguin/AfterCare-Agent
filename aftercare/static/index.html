@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AfterCare · 售后工作台</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4"><path d="m18 3 14 8v15l-14 8L4 26V11zM4 11l14 8 14-8M18 19v15M11 7l14 8v6"/></svg>AfterCare</div>
+<span id="mode">连接中</span><button id="fresh">＋ 新会话</button>
+</nav></header>
+<main>
+<div class="heading"><h1>售后工作台</h1><span>模拟订单 · 不涉及真实交易</span></div>
+<div class="grid">
+<section class="chat">
+<h2>我的订单 <small>点击商品查看可选操作</small></h2>
+<div id="orders"></div><div id="options"></div>
+<div class="thread" id="thread" aria-live="polite"></div>
+<div id="quick">
+<button>键盘换青轴，温控器换 Google Home</button><button>温控器不换了</button><button>耳机退货，鼠标改白色</button><button>售后政策</button>
+</div>
+<form id="composer"><textarea id="message" rows="2" maxlength="800" aria-label="输入需求" placeholder="告诉我想处理哪件商品…"></textarea><button class="primary" type="submit">发送 ↑</button></form>
+</section>
+<aside>
+<section><h2>待确认方案 <span id="version"></span></h2>
+<div id="plan"></div>
+<div id="actions"><button id="clear">清空</button><button class="primary" id="submit">确认提交</button></div>
+</section>
+<section><h2>处理记录 <small id="count"></small></h2><div id="history"></div></section>
+<section><h2>执行轨迹</h2><div id="trace"></div></section>
+</aside>
+</div>
+<div id="alert" role="status" hidden></div>
+<footer>AfterCare Agent　/　本地演示　·　<a href="/docs" target="_blank" rel="noopener">API 文档 ↗</a></footer>
+</main>
+</body></html>

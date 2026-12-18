@@ -53,8 +53,12 @@ class ExchangeTests(unittest.TestCase):
 
     def test_invalid_multi_item_edit_leaves_existing_plan_intact(self):
         plan = self.order.propose("alice", self.both, 0)
-        for invalid in ({}, {"missing": "clicky"}, {"keyboard": "linear"},
-                        {"keyboard": "tactile", "thermostat": "clicky"}):
+        for invalid in (
+            {},
+            {"missing": "clicky"},
+            {"keyboard": "linear"},
+            {"keyboard": "tactile", "thermostat": "clicky"},
+        ):
             with self.subTest(invalid=invalid), self.assertRaises(InvalidSelection):
                 self.order.propose("alice", invalid, plan.revision)
         self.assertEqual(self.order.confirm("alice", plan.revision).plan, plan)
@@ -83,5 +87,7 @@ class ExchangeTests(unittest.TestCase):
     def test_concurrent_confirmation_returns_one_receipt(self):
         plan = self.order.propose("alice", self.both, 0)
         with ThreadPoolExecutor(max_workers=8) as pool:
-            results = list(pool.map(lambda _: self.order.confirm("alice", plan.revision), range(32)))
+            results = list(
+                pool.map(lambda _: self.order.confirm("alice", plan.revision), range(32))
+            )
         self.assertTrue(all(result is self.order.receipt for result in results))
