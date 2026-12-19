@@ -1,0 +1,284 @@
+{
+  "case": "screenshot",
+  "source": "evaluation.route_b",
+  "model": "deepseek-flash",
+  "before": {
+    "cases_passed": 0,
+    "cases_total": 1,
+    "turns_passed": 0,
+    "turns_total": 4,
+    "turns_attempted": 4,
+    "request_limit": 12,
+    "calls": 9,
+    "tokens": 9835,
+    "repairs": 0,
+    "turn_ms_total": 5104.46,
+    "cases": [
+      {
+        "case": "screenshot",
+        "pass": false,
+        "simulated_confirmation": false,
+        "turns": [
+          {
+            "turn": 1,
+            "text": "帮我看看最近有哪些订单。",
+            "goal": "orders",
+            "expected": [],
+            "phase": "idle",
+            "draft": [],
+            "failures": [
+              "planner_error",
+              "incomplete_order_lookup"
+            ],
+            "ms": 1207.29,
+            "calls": 2,
+            "tokens": 2096,
+            "repairs": 0,
+            "tools": []
+          },
+          {
+            "turn": 2,
+            "text": "我想把机械键盘换成青轴，温控器换成支持 Google Home 的。",
+            "goal": "ready",
+            "expected": [
+              "K1:exchange:青轴:0",
+              "T1:exchange:Google Home:1000"
+            ],
+            "phase": "idle",
+            "draft": [],
+            "failures": [
+              "invalid_selection"
+            ],
+            "ms": 1789.84,
+            "calls": 3,
+            "tokens": 3393,
+            "repairs": 0,
+            "tools": []
+          },
+          {
+            "turn": 3,
+            "text": "等一下，温控器不换了，键盘还是换成茶轴吧。",
+            "goal": "ready",
+            "expected": [
+              "K1:exchange:茶轴:2000"
+            ],
+            "phase": "idle",
+            "draft": [],
+            "failures": [
+              "invalid_selection"
+            ],
+            "ms": 1388.2,
+            "calls": 3,
+            "tokens": 3447,
+            "repairs": 0,
+            "tools": []
+          },
+          {
+            "turn": 4,
+            "text": "另外帮我把耳机退了，鼠标改成白色。",
+            "goal": "ready",
+            "expected": [
+              "H1:return::-49900",
+              "K1:exchange:茶轴:2000",
+              "M1:modify:白色:0"
+            ],
+            "phase": "idle",
+            "draft": [],
+            "failures": [
+              "planner_error",
+              "missing_draft"
+            ],
+            "ms": 719.13,
+            "calls": 1,
+            "tokens": 899,
+            "repairs": 0,
+            "tools": []
+          }
+        ]
+      }
+    ],
+    "mode": "live",
+    "model": "deepseek-flash"
+  },
+  "after": {
+    "cases_passed": 1,
+    "cases_total": 1,
+    "turns_passed": 4,
+    "turns_total": 4,
+    "turns_attempted": 4,
+    "request_limit": 11,
+    "calls": 8,
+    "tokens": 8424,
+    "repairs": 0,
+    "turn_ms_total": 5929.12,
+    "cases": [
+      {
+        "case": "screenshot",
+        "pass": true,
+        "simulated_confirmation": true,
+        "turns": [
+          {
+            "turn": 1,
+            "text": "帮我看看最近有哪些订单。",
+            "goal": "orders",
+            "expected": [],
+            "phase": "idle",
+            "draft": [],
+            "failures": [],
+            "ms": 1330.99,
+            "calls": 2,
+            "tokens": 1818,
+            "repairs": 0,
+            "tools": [
+              {
+                "tool": "model",
+                "status": "ok"
+              },
+              {
+                "tool": "list_orders",
+                "status": "ok"
+              },
+              {
+                "tool": "model",
+                "status": "ok"
+              },
+              {
+                "tool": "decide",
+                "status": "ok"
+              },
+              {
+                "tool": "orders",
+                "status": "ok"
+              }
+            ]
+          },
+          {
+            "turn": 2,
+            "text": "我想把机械键盘换成青轴，温控器换成支持 Google Home 的。",
+            "goal": "ready",
+            "expected": [
+              "K1:exchange:青轴:0",
+              "T1:exchange:Google Home:1000"
+            ],
+            "phase": "ready",
+            "draft": [
+              "K1:exchange:青轴:0",
+              "T1:exchange:Google Home:1000"
+            ],
+            "failures": [],
+            "ms": 2724.4,
+            "calls": 2,
+            "tokens": 2020,
+            "repairs": 0,
+            "tools": [
+              {
+                "tool": "model",
+                "status": "ok"
+              },
+              {
+                "tool": "list_orders",
+                "status": "ok"
+              },
+              {
+                "tool": "model",
+                "status": "ok"
+              },
+              {
+                "tool": "decide",
+                "status": "ok"
+              },
+              {
+                "tool": "validate_plan",
+                "status": "ok"
+              }
+            ]
+          },
+          {
+            "turn": 3,
+            "text": "等一下，温控器不换了，键盘还是换成茶轴吧。",
+            "goal": "ready",
+            "expected": [
+              "K1:exchange:茶轴:2000"
+            ],
+            "phase": "ready",
+            "draft": [
+              "K1:exchange:茶轴:2000"
+            ],
+            "failures": [],
+            "ms": 950.4,
+            "calls": 2,
+            "tokens": 2321,
+            "repairs": 0,
+            "tools": [
+              {
+                "tool": "model",
+                "status": "ok"
+              },
+              {
+                "tool": "list_orders",
+                "status": "ok"
+              },
+              {
+                "tool": "model",
+                "status": "ok"
+              },
+              {
+                "tool": "decide",
+                "status": "ok"
+              },
+              {
+                "tool": "validate_plan",
+                "status": "ok"
+              }
+            ]
+          },
+          {
+            "turn": 4,
+            "text": "另外帮我把耳机退了，鼠标改成白色。",
+            "goal": "ready",
+            "expected": [
+              "H1:return::-49900",
+              "K1:exchange:茶轴:2000",
+              "M1:modify:白色:0"
+            ],
+            "phase": "ready",
+            "draft": [
+              "H1:return::-49900",
+              "K1:exchange:茶轴:2000",
+              "M1:modify:白色:0"
+            ],
+            "failures": [],
+            "ms": 923.33,
+            "calls": 2,
+            "tokens": 2265,
+            "repairs": 0,
+            "tools": [
+              {
+                "tool": "model",
+                "status": "ok"
+              },
+              {
+                "tool": "list_orders",
+                "status": "ok"
+              },
+              {
+                "tool": "model",
+                "status": "ok"
+              },
+              {
+                "tool": "decide",
+                "status": "ok"
+              },
+              {
+                "tool": "validate_plan",
+                "status": "ok"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mode": "live",
+    "model": "deepseek-flash"
+  }
+}

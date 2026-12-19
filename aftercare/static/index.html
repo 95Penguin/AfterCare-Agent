@@ -1,39 +1,104 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AfterCare · 售后工作台</title>
-<link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AfterCare · 售后助手</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <script src="trace.js" defer></script>
 </head>
 <body>
-<header><nav>
-<div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4"><path d="m18 3 14 8v15l-14 8L4 26V11zM4 11l14 8 14-8M18 19v15M11 7l14 8v6"/></svg>AfterCare</div>
-<span id="mode">连接中</span><button id="fresh">＋ 新会话</button>
-</nav></header>
-<main>
-<div class="heading"><h1>售后工作台</h1><span>模拟订单 · 不涉及真实交易</span></div>
-<div class="grid">
-<section class="chat">
-<h2>我的订单 <small>点击商品查看可选操作</small></h2>
-<div id="orders"></div><div id="options"></div>
-<div class="thread" id="thread" aria-live="polite"></div>
-<div id="quick">
-<button>键盘换青轴，温控器换 Google Home</button><button>温控器不换了</button><button>耳机退货，鼠标改白色</button><button>售后政策</button>
-</div>
-<form id="composer"><textarea id="message" rows="2" maxlength="800" aria-label="输入需求" placeholder="告诉我想处理哪件商品…"></textarea><button class="primary" type="submit">发送 ↑</button></form>
-</section>
-<aside>
-<section><h2>待确认方案 <span id="version"></span></h2>
-<div id="plan"></div>
-<div id="actions"><button id="clear">清空</button><button class="primary" id="submit">确认提交</button></div>
-</section>
-<section><h2>处理记录 <small id="count"></small></h2><div id="history"></div></section>
-<section><h2>执行轨迹</h2><div id="trace"></div></section>
-</aside>
-</div>
-<div id="alert" role="status" hidden></div>
-<footer>AfterCare Agent　/　本地演示　·　<a href="/docs" target="_blank" rel="noopener">API 文档 ↗</a></footer>
-</main>
-</body></html>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5V13"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 14a4 4 0 0 1-4 4H9l-5 3v-5a4 4 0 0 1-1-3V7a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4ZM8 9h7M8 13h4"/></symbol>
+    <symbol id="i-dev" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 4l-4 16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 21V4m-8 8 8-8 8 8"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="i-plan" viewBox="0 0 24 24"><path d="M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M9 2h6v4H9zM8 14l3 3 5-6"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 2 6m-2-6V6m0 6h5m4-5v5l4 2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="m12 21-8-8C-2 6 6-1 12 6c6-7 14 0 8 7z"/></symbol>
+    <symbol id="i-support" viewBox="0 0 24 24"><path d="M3 13v-2a9 9 0 0 1 18 0v5q0 5-5 5h-3M3 11h4v6H5q-2 0-2-2Zm18 0h-4v6h4M10 13q2 2 4 0"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 19V5q0-2 2-2h12v14H7q-4 2 0 4h12M10 8h5M10 12h3"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path stroke-dasharray=".6 3" d="M5 9h15M5 12h15"/><path d="M8 15h8"/></symbol>
+    <symbol id="i-temp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><path d="m12 12 2-2"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 2v7M5 10h14"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h3a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3v-2q0-2 1-3Zm18 0h-3a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1a3 3 0 0 0 3-3v-2q0-2-1-3Z"/></symbol>
+  </svg>
+  <header>
+    <nav aria-label="工作台">
+      <div class="brand"><span class="mark"><svg><use href="#i-box"/></svg></span>AfterCare</div>
+      <div class="tabs">
+        <button id="user-view" aria-pressed="true" aria-controls="assistant"><svg><use href="#i-chat"/></svg>售后助手</button>
+        <button id="dev-view" aria-pressed="false" aria-controls="developer"><svg><use href="#i-dev"/></svg>开发者视图</button>
+      </div>
+      <span id="mode">连接中</span>
+      <button id="fresh"><svg><use href="#i-plus"/></svg>新会话</button>
+    </nav>
+  </header>
+  <main>
+    <div id="assistant">
+      <div id="catalog-slot">
+        <div id="catalog" class="stack">
+          <section>
+            <h2><svg><use href="#i-box"/></svg>我的订单<button class="dismiss" aria-label="关闭订单"><svg><use href="#i-close"/></svg></button></h2>
+            <div id="orders"></div>
+          </section>
+          <section>
+            <h2><svg><use href="#i-heart"/></svg>服务偏好</h2>
+            <div id="memories"></div>
+          </section>
+        </div>
+      </div>
+      <section class="chat">
+        <div class="chat-head">
+          <span class="bot"><svg><use href="#i-support"/></svg></span>
+          <div><h1>售后助手</h1><small>模拟订单，不涉及真实交易</small></div>
+          <button id="show-orders"><svg><use href="#i-box"/></svg>订单与偏好</button>
+          <button id="policy" title="查看售后政策"><svg><use href="#i-book"/></svg>售后政策</button>
+        </div>
+        <div id="thread" role="log" aria-label="对话记录" aria-live="polite" tabindex="0"></div>
+        <div class="prompts">
+          <div class="examples"><span>四轮示例</span><small>点选后直接发送</small></div>
+          <div id="quick"></div>
+        </div>
+        <form id="composer">
+          <textarea id="message" rows="2" maxlength="800" aria-label="输入需求" placeholder="告诉我想处理哪件商品…"></textarea>
+          <div class="composer-end">
+            <small>Enter 发送，Shift + Enter 换行</small>
+            <button class="primary" type="submit" aria-label="发送">发送<svg><use href="#i-send"/></svg></button>
+          </div>
+        </form>
+        <button id="show-plan" hidden>查看待确认方案 ↓</button>
+      </section>
+      <aside class="stack">
+        <section id="draft" tabindex="-1">
+          <h2><svg><use href="#i-plan"/></svg><span id="draft-title">待确认方案</span><span id="version"></span></h2>
+          <div id="plan"></div>
+          <div id="actions" hidden><button id="clear">清空</button><button class="primary" id="submit">确认提交</button></div>
+        </section>
+        <section>
+          <h2><svg><use href="#i-history"/></svg>处理记录 <small id="count"></small></h2>
+          <div id="history"></div>
+        </section>
+      </aside>
+    </div>
+    <section id="developer" hidden aria-label="开发者视图">
+      <div class="dev-head">
+        <h1>执行轨迹</h1><span class="badge">只读回放</span>
+        <button id="comparison" aria-pressed="false">版本对照</button>
+        <a href="/docs" target="_blank" rel="noopener">API 文档 ↗</a>
+      </div>
+      <div id="experiment" hidden></div>
+      <div id="replay">
+        <div id="turns" aria-label="选择回放轮次"></div>
+        <div id="trace" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="drawer" aria-label="订单与偏好"></dialog>
+  <div id="alert" role="status" hidden></div>
+</body>
+</html>

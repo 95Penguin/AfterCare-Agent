@@ -21,7 +21,9 @@ def sample_orders():
         "AC-1024": {
             "status": "delivered",
             "items": {
-                "K1": item("机械键盘", "红轴", 36900, 青轴=36900, 茶轴=38900, 静音红轴=None),
+                "K1": item(
+                    "机械键盘", "红轴", 36900, 青轴=36900, 茶轴=38900, 静音茶轴=40900, 静音红轴=None
+                ),
                 "T1": item("温控器", "HomeKit", 21900, **{"Google Home": 22900}),
             },
         },
@@ -45,7 +47,7 @@ class Edit(BaseModel):
 
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    kind: Literal["edit", "clear", "clarify", "orders", "policy", "review"]
+    kind: Literal["edit", "clear", "clarify", "orders", "policy", "review", "recommend"]
     edits: list[Edit] = Field(default_factory=list, max_length=20)
     question: str = Field(default="", max_length=240)
 

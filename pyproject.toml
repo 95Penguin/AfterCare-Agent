@@ -1,6 +1,6 @@
 [project]
 name = "aftercare-agent"
-version = "0.2.0"
+version = "0.3.0"
 description = "Local after-sales agent with versioned consent and durable receipts"
 requires-python = ">=3.11,<3.15"
 dependencies = [

@@ -47,8 +47,12 @@ def create_app(path=None):
         )
 
     @app.post("/api/sessions")
-    def create():
-        return {"token": service.create()}
+    def create(
+        previous: Annotated[
+            str | None, Header(alias="X-Session", min_length=24, max_length=64)
+        ] = None,
+    ):
+        return {"token": service.create(previous_sid=previous)}
 
     @app.get("/api/session")
     def get(token: Session):

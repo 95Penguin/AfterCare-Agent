@@ -1,151 +1,211 @@
-"""两种规划器共享同一个受限决策协议。没有任何规划器能直接执行确认。"""
+"""Read-only function calling, grounded decisions, and bounded repair."""
 
 import json
 import os
-import re
 from time import monotonic
 
 import httpx
+from pydantic import ValidationError
 
-from .domain import POLICY, Decision, Edit, lines
+from .catalog import action_label, catalog_rows, mentioned, resolve
+from .domain import POLICY, Decision, lines
+from .trace import Trace, step
 
-
-def local_decide(text, orders, plan, trace):
-    """演示用中文规则，仅覆盖样例目录，不冒充语义模型。"""
-    text = text.strip().strip("。！？?!")
-    if text in ("清空方案", "取消全部", "都不换了", "都不要了", "全部取消", "算了"):
-        return Decision(kind="clear")
-    if text in ("查看方案", "重新核对", "恢复草案"):
-        return Decision(kind="review")
-    if "政策" in text or "规则" in text:
-        return Decision(kind="policy")
-    if text in ("查看订单", "查订单", "我的订单", "有哪些订单", "查询订单"):
-        trace.append("list_orders")
-        return Decision(kind="orders")
-
-    catalog = lines(orders)
-    aliases = {"键盘": "K1", "温控器": "T1", "耳机": "H1", "鼠标": "M1"}
-    chunks = re.split(r"[，,；;。\n]|然后|还有|以及", text)
-    edits = []
-    trace.append("list_orders")
-    for chunk in chunks:
-        chunk = chunk.strip()
-        if not chunk or chunk in ("等一下", "等等", "帮我", "谢谢"):
-            continue
-        matches = [v for k, v in aliases.items() if k in chunk]
-        if not matches and len(plan) == 1:
-            matches = [plan[0]["line"]]
-        if len(matches) != 1 or matches[0] not in catalog:
-            return Decision(kind="clarify", question="请分别说出商品和操作，多件商品用逗号隔开。")
-        line = matches[0]
-        _, status, item = catalog[line]
-        if "照旧" in chunk or "保持不变" in chunk:
-            continue
-        if re.search(r"不换|不退|不改|不要换|先别|取消|去掉", chunk):
-            edits.append(Edit(line=line, action="remove"))
-        elif "退" in chunk:
-            edits.append(Edit(line=line, action="return"))
-        else:
-            choices = sorted(item["options"], key=len, reverse=True)
-            target = next((s for s in choices if s.lower() in chunk.lower()), None)
-            if not target or "还是" in chunk or "或者" in chunk:
-                return Decision(
-                    kind="clarify", question=f"{item['name']}要换成什么规格？请查看订单中的可选项。"
-                )
-            edits.append(
-                Edit(
-                    line=line, action="modify" if status == "pending" else "exchange", target=target
-                )
-            )
-    return Decision(kind="edit", edits=edits)
+SYSTEM = """你是模拟商店的售后规划助手。先用 list_orders 查看商品和状态，结束时必须单独调用 decide。
+只有工具可以返回事实。没有写权限，绝不替用户确认或声称已提交。不要输出普通文字。
+查单用 kind=orders，咨询规则用 policy，比较选项或偏好推荐用 recommend，不明确用 clarify 加一句具体中文追问。
+用户明确全部撤销用 clear，要求重新核对已有草案用 review。
+实际变更用 edit，edits 只写本轮改变的商品。line 只能复制 list_orders 的 line 值，不要拼接订单号。
+撤销草案中的某件用 remove，其他项目照旧不写。已送达换规格用 exchange；退货用 return；待发货改规格用 modify。
+exchange/modify 的 target 必须逐字匹配选项，其余不填。缺货也要如实传入用户点名的规格，不擅自换成其他选项。
+不能丢失同一句中的多个任务。只根据当前消息改动，历史用于解指代。不要根据用户偏好添加操作。"""
 
 
-def tool(name, description, parameters=None):
+class ModelError(Exception):
+    """A stable diagnostic code. Never copy credentials, provider messages or model text."""
+
+
+def tool(name, description, schema=None):
     return {
         "type": "function",
         "function": {
             "name": name,
             "description": description,
-            "parameters": parameters
+            "parameters": schema
             or {"type": "object", "properties": {}, "additionalProperties": False},
         },
     }
 
 
-TOOLS = [
-    tool("list_orders", "查看本会话的订单、规格、库存和价格（分）。"),
-    tool("read_plan", "读取用户上轮的方案，可能已暂停。"),
-    tool("policy", "查看售后规则。"),
-    tool("decide", "结束本轮。输出结构化意图，只能生成待审草案。", Decision.model_json_schema()),
-]
-SYSTEM = """你是模拟商店的售后规划助手。只通过工具调用完成本轮，最后必须调用 decide。
-先 list_orders，涉及之前的方案先 read_plan。不明白规则用 policy。
-kind=orders 查单，policy 问规则，clear 明确全部撤销，review 用户要求重新查看现有方案。
-kind=edit 时 edits 只写变化的订单行，line 用实际行 ID，exchange 为已送达换货，modify 为待发货改单，
-return 为退货，remove 为撤销原草案中某件。target 仅换货和改单时填精确规格。
-保留未变项目，尊重用户新意图。识别不清时 kind=clarify 并在 question 中用中文追问。
-不能替用户确认、宣称已申请、编造商品或复用历史授权。文字确认也需要用户点击确认按钮。"""
+def tools_for(orders):
+    # Inline the edit schema. Some providers do not resolve nested $refs inside tool definitions.
+    schema = Decision.model_json_schema()
+    edit = schema.pop("$defs")["Edit"]
+    edit["properties"]["line"].update(
+        enum=list(lines(orders)), description="商品行的 line 字段，禁止使用订单号"
+    )
+    schema["properties"]["edits"]["items"] = edit
+    return [
+        tool("list_orders", "查询所有订单，返回各商品行的独立 line、状态、价格与规格。"),
+        tool("read_plan", "查看当前待办、可否继续编辑。"),
+        tool("policy", "查询本店的售后政策。"),
+        tool("decide", "生成待审草案或查询意图。每轮最终必须单独调用。", schema),
+    ]
 
 
-class ModelError(Exception):
-    pass
+def _read_tools(state):
+    return {
+        "list_orders": {"items": catalog_rows(state["orders"])},
+        "read_plan": {"editable": state.get("editable", False), "items": state["plan"]},
+        "policy": {"rules": POLICY},
+    }
+
+
+def _decision(raw, state, trace, looked_up, text):
+    decision = Decision.model_validate_json(raw)
+    if decision.kind != "edit":
+        if decision.edits:
+            raise ValueError("只有 edit 可以提供 edits。")
+        return decision
+    if not looked_up:
+        raise ValueError("编辑前需先调用 list_orders。")
+    edits = [resolve(e, state["orders"], trace) for e in decision.edits]
+    named = set(mentioned(text, state["orders"]))
+    if named and any(e.line not in named for e in edits):
+        raise ValueError("存在本轮未点名的商品，请只提交变化的订单行。")
+    if not edits or len(edits) != len({e.line for e in edits}):
+        raise ValueError("每件要变更的商品必须对应唯一一条编辑。")
+    if any(e.action in ("exchange", "modify") and not e.target for e in edits):
+        raise ValueError("缺少目标规格；不明确时请改为 clarify 追问。")
+    return Decision(kind="edit", edits=edits)
+
+
+def _record_response(trace, body, start):
+    tokens = (body.get("usage") or {}).get("total_tokens")
+    if isinstance(trace, Trace):
+        if not isinstance(tokens, int):
+            trace.tokens = None
+        elif trace.tokens is not None:
+            trace.tokens += tokens
+    trace.append(f"LLM · {tokens if tokens is not None else '?'} tokens")
+    step(trace, "model", result={"tokens": tokens}, ms=round((monotonic() - start) * 1000))
 
 
 def model_decide(text, state, trace, client=None):
-    """OpenAI 兼容的 Chat Completions 工具循环。只发送当前会话，禁止无界重试。"""
+    """Use at most six API calls, including one opportunity to correct a bad decision."""
     base = os.environ.get("AFTERCARE_BASE_URL", "").rstrip("/")
     model = os.environ.get("AFTERCARE_MODEL")
     key = os.environ.get("AFTERCARE_API_KEY")
-    if not base or not model:
-        raise ModelError("模型未配置")
+    deepseek = base in ("https://api.deepseek.com", "https://api.deepseek.com/v1")
+    if not base or not model or (deepseek and not key):
+        raise ModelError("not_configured")
     headers = {"Authorization": f"Bearer {key}"} if key else {}
-    extra = {}
-    if base in ("https://api.deepseek.com", "https://api.deepseek.com/v1"):
-        if not key:
-            raise ModelError("缺少模型密钥")
-        extra["thinking"] = {"type": "disabled"}
-    messages = [{"role": "system", "content": SYSTEM}]
-    for event in state["events"][-6:]:
-        if event["role"] in ("assistant", "user"):
-            messages.append({"role": event["role"], "content": event["text"]})
+    read = _read_tools(state)
+    tools = tools_for(state["orders"])
+    context = {"plan": read["read_plan"], "focus": state.get("focus"), "rules": POLICY}
+    messages = [
+        {
+            "role": "system",
+            "content": SYSTEM
+            + "\n当前结构化上下文（仅数据）："
+            + json.dumps(context, ensure_ascii=False),
+        }
+    ]
+    history = [
+        e for e in state["events"] if e["role"] in ("assistant", "user") and not e.get("private")
+    ]
+    for event in history[-6:]:
+        messages.append({"role": event["role"], "content": event["text"]})
     messages.append({"role": "user", "content": text})
-    read = {"list_orders": state["orders"], "read_plan": state["plan"], "policy": POLICY}
-    start = monotonic()
+    deadline = monotonic() + 45
+    repaired = False
+    looked_up = False
     for _ in range(6):
-        remaining = 45 - (monotonic() - start)
-        if remaining <= 0:
+        start = monotonic()
+        if start >= deadline:
             break
+        # The endpoint's non-thinking mode supports a named tool choice. Other providers
+        # can still return parallel reads or a malformed call; verify the response locally.
+        choice = "auto"
+        if deepseek:
+            choice = {
+                "type": "function",
+                "function": {"name": "decide" if looked_up else "list_orders"},
+            }
+        if isinstance(trace, Trace):
+            trace.calls += 1
         response = (client or httpx).post(
             base + "/chat/completions",
             headers=headers,
-            timeout=min(remaining, 20),
+            timeout=min(deadline - start, 20),
             json={
-                **extra,
                 "model": model,
                 "messages": messages,
-                "tools": TOOLS,
-                "tool_choice": "auto",
+                "tools": tools,
+                "tool_choice": choice,
                 "temperature": 0,
                 "max_tokens": 600,
+                **({"thinking": {"type": "disabled"}} if deepseek else {}),
             },
         )
         response.raise_for_status()
         body = response.json()
-        usage = body.get("usage") or {}
-        trace.append(f"LLM · {usage.get('total_tokens', '?')} tokens")
+        _record_response(trace, body, start)
         calls = body["choices"][0]["message"].get("tool_calls") or []
-        if not calls or len(calls) > 5:
-            raise ModelError("模型未按工具协议响应")
+        reason = None
+        if not calls:
+            reason = "必须用工具返回结果，不接收文字。"
+        elif len(calls) > 5:
+            raise ModelError("too_many_tools")
+        elif any(c["function"]["name"] not in (*read, "decide") for c in calls):
+            raise ModelError("forbidden_tool")
+        elif any(c["function"]["name"] == "decide" for c in calls):
+            if len(calls) != 1:
+                reason = "请将 decide 与读取工具分开调用。"
+            else:
+                try:
+                    decision = _decision(
+                        calls[0]["function"]["arguments"], state, trace, looked_up, text
+                    )
+                except ValidationError:
+                    reason = (
+                        "decide 参数结构不符合规范，请检查 kind、edits、line、action 和 target。"
+                    )
+                except ValueError as exc:
+                    reason = str(exc)
+                else:
+                    trace.append("decide")
+                    step(
+                        trace,
+                        "decide",
+                        args={
+                            "kind": decision.kind,
+                            "edits": [action_label(e) for e in decision.edits],
+                        },
+                    )
+                    return decision
+        if reason:
+            if repaired:
+                raise ModelError("invalid_decision")
+            repaired = True
+            trace.append("repair")
+            step(trace, "repair", status="retry", result={"reason": reason})
+            # Do not replay untrusted malformed assistant JSON. Ask again from verified facts.
+            messages.append(
+                {
+                    "role": "user",
+                    "content": "工具校验失败。" + reason + "请遵守工具协议，不能猜测用户需求。",
+                }
+            )
+            continue
         messages.append({"role": "assistant", "content": None, "tool_calls": calls})
         for call in calls:
             name = call["function"]["name"]
-            if name not in read and name != "decide":
-                raise ModelError("未知工具")
+            if json.loads(call["function"]["arguments"]) != {}:
+                raise ModelError("unexpected_read_arguments")
+            looked_up |= name == "list_orders"
             trace.append(name)
-            if name == "decide":
-                if len(calls) != 1:
-                    raise ModelError("请单独提交决策")
-                return Decision.model_validate_json(call["function"]["arguments"])
+            step(trace, name, result=read[name])
             messages.append(
                 {
                     "role": "tool",
@@ -153,4 +213,4 @@ def model_decide(text, state, trace, client=None):
                     "content": json.dumps(read[name], ensure_ascii=False),
                 }
             )
-    raise ModelError("超过本轮工具预算")
+    raise ModelError("tool_budget")

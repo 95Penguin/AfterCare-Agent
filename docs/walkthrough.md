@@ -8,7 +8,7 @@
 
 ## 第二站　先暂停，再理解
 
-在 [service.py](../aftercare/service.py) 看 Service.turn。收到用户新消息后，第一段事务先比较版本，递增 revision 并写入 thinking。此时旧确认已经失效。模型在事务之外运行。第二段事务会检查消息版本，拒绝把晚到结果写进新状态。进程在两段之间退出会留下 thinking，可以重新发送请求或清空方案恢复。
+在 [service.py](../aftercare/service.py) 看 Service.turn。收到普通业务消息后，第一段事务先比较版本，递增 revision 并写入 thinking。此时旧确认已经失效。模型在事务之外运行。第二段事务会检查消息版本，拒绝把晚到结果写进新状态。进程在两段之间退出会留下 thinking，可以重新发送请求或清空方案恢复。
 
 | 输入 | 版本 | 状态 | 后果 |
 | --- | --- | --- | --- |
@@ -23,9 +23,15 @@
 
 ## 第三站　模型能做什么
 
-[agent.py](../aftercare/agent.py) 中的 local_decide 和 model_decide 产生同一类 Decision。前者切分中文短句并识别演示目录中的规格，后者用 HTTP 请求调用兼容模型，在有限轮次内处理只读工具结果，最终要求结构化决策。模型看不到会话令牌，也没有提交工具。模型模式按需读取当前草案与最近消息，尚无跨会话画像。
+[local.py](../aftercare/local.py) 的 local_decide 和 [agent.py](../aftercare/agent.py) 的 model_decide 都输出 Decision。离线模式通过规则识别演示目录中的操作。DeepSeek 非思考模式由服务端指定先查订单、再生成结构化决策。模型负责理解指代、区分查询与变更、选择商品和操作，不能调用提交接口。其他兼容端点允许自动选择工具。模型看到最近六条经过筛选的消息、当前草案和商品焦点，看不到会话令牌或偏好身份。
+
+遇到没有工具调用、结构不合规或商品行号错误，服务端提供一次反馈让模型修正。仍然失败就停止并暂停旧授权。[catalog.py](../aftercare/catalog.py) 只规范化可唯一匹配且归属正确的商品标识；[constraints.py](../aftercare/constraints.py) 负责缺货时的明确备选、按分计算的补差上限。通过 [trace.py](../aftercare/trace.py) 查看工具观察、校验与重试记录。回放的是可观察事件，不包含模型私有思考内容。
 
 [domain.py](../aftercare/domain.py) 中的 revise 按订单行增加、替换或移除项目。quote 从本地订单重新计算价格和可选规格，不接收模型给出的差价。已送达订单与待发货订单的可用操作不同。校验整批通过才能进入 ready。
+
+### 跨会话偏好
+
+POST /api/sessions 带上一会话的 X-Session 时，服务器只复用偏好身份，创建全新的模拟订单和空草案。不带则创建独立身份。[memory.py](../aftercare/memory.py) 只记录明确要求保存的键盘声音、颜色和补差上限。在比较规格时按相关性召回，当前明确指定的条件优先。偏好管理指令不会发给模型。删除标签不清除历史聊天。即使有偏好，仍要用户指定规格和确认申请。
 
 ## 第四站　为什么可以重试
 
